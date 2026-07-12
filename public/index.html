@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyTrack - Competitive Exam Study Tracker (UPSC, JEE, NEET)</title>
+    <meta name="description" content="StudyTrack helps Indian students preparing for competitive exams like UPSC, JEE, and NEET structure their study sessions, track progress, and build daily study habits.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Razorpay Checkout -->
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- App Container -->
+    <div id="app-container">
+        
+        <!-- Navigation Header (Dynamic) -->
+        <header id="main-header" class="hidden">
+            <div class="logo">
+                <span class="logo-icon"><i class="fa-solid fa-graduation-cap"></i></span>
+                <span class="logo-text">Study<span>Track</span></span>
+            </div>
+            <nav class="nav-links">
+                <button id="nav-dashboard-btn" class="active-nav"><i class="fa-solid fa-chart-pie"></i> Dashboard</button>
+                <button id="nav-report-btn"><i class="fa-solid fa-chart-line"></i> Weekly Report</button>
+            </nav>
+            <div class="user-menu">
+                <button id="upgrade-premium-btn" class="btn-primary btn-sm" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); border: none; box-shadow: 0 4px 10px rgba(245, 158, 11, 0.35);"><i class="fa-solid fa-crown"></i> Upgrade to Premium</button>
+                <span id="premium-badge" class="badge-premium hidden" style="background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.4); color: #f59e0b; padding: 6px 12px; border-radius: 8px; font-weight: 700; font-size: 0.85rem; display: flex; align-items: center; gap: 6px;"><i class="fa-solid fa-crown"></i> Premium</span>
+                <span id="user-display-email"></span>
+                <button id="logout-btn" class="btn-secondary"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+            </div>
+        </header>
+
+        <!-- 1. LANDING/HOMEPAGE VIEW -->
+        <section id="landing-view" class="view">
+            <div class="landing-hero">
+                <div class="logo-large">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                    <h1>Study<span>Track</span></h1>
+                </div>
+                <h2>Acing UPSC, JEE, or NEET? <br><span class="gradient-text">Track Your Way to Success.</span></h2>
+                <p class="hero-subtitle">
+                    Competitive exams require relentless consistency. StudyTrack helps you manage your subjects, log focus hours, and maintain study streaks with zero distractions.
+                </p>
+                <div class="hero-actions">
+                    <button id="get-started-btn" class="btn-primary btn-large">Get Started <i class="fa-solid fa-arrow-right"></i></button>
+                </div>
+            </div>
+
+            <!-- Value Propositions / Benefits -->
+            <div class="benefits-container">
+                <div class="benefit-card">
+                    <div class="benefit-icon"><i class="fa-solid fa-book-open"></i></div>
+                    <h3>Organize by Subjects</h3>
+                    <p>Divide your syllabus into core subjects like Physics, History, or Maths, keeping your preparation structured and targeted.</p>
+                </div>
+                <div class="benefit-card">
+                    <div class="benefit-icon"><i class="fa-solid fa-stopwatch"></i></div>
+                    <h3>Interactive Focus Timer</h3>
+                    <p>Track your real-time study sessions. Start the timer when you begin, and stop it when you take a break, keeping logs precise.</p>
+                </div>
+                <div class="benefit-card">
+                    <div class="benefit-icon"><i class="fa-solid fa-fire"></i></div>
+                    <h3>Build a Study Streak</h3>
+                    <p>Maintain your daily momentum. Study for at least 30 minutes every day to grow your streak and stay motivated.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. AUTHENTICATION VIEW -->
+        <section id="auth-view" class="view hidden">
+            <div class="auth-card-wrapper">
+                <div class="back-to-home">
+                    <button id="auth-back-btn" class="btn-link"><i class="fa-solid fa-chevron-left"></i> Back to Home</button>
+                </div>
+                <div class="auth-card">
+                    <div class="auth-toggle">
+                        <button id="toggle-login-tab" class="auth-tab-btn active-tab">Login</button>
+                        <button id="toggle-signup-tab" class="auth-tab-btn">Sign Up</button>
+                    </div>
+
+                    <!-- Login Form -->
+                    <form id="login-form" class="auth-form">
+                        <h3>Welcome Back</h3>
+                        <p class="auth-subtitle">Login to continue tracking your syllabus</p>
+                        
+                        <div class="form-group">
+                            <label for="login-email">Email Address</label>
+                            <div class="input-wrapper">
+                                <i class="fa-solid fa-envelope"></i>
+                                <input type="email" id="login-email" required placeholder="name@domain.com">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="login-password">Password</label>
+                            <div class="input-wrapper">
+                                <i class="fa-solid fa-lock"></i>
+                                <input type="password" id="login-password" required placeholder="••••••••">
+                            </div>
+                        </div>
+
+                        <div class="error-msg id-login-error" id="login-error"></div>
+                        <button type="submit" id="login-submit-btn" class="btn-primary btn-block">Log In</button>
+                    </form>
+
+                    <!-- Signup Form -->
+                    <form id="signup-form" class="auth-form hidden">
+                        <h3>Create Account</h3>
+                        <p class="auth-subtitle">Start tracking your competitive exam prep today</p>
+                        
+                        <div class="form-group">
+                            <label for="signup-email">Email Address</label>
+                            <div class="input-wrapper">
+                                <i class="fa-solid fa-envelope"></i>
+                                <input type="email" id="signup-email" required placeholder="name@domain.com">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="signup-password">Password</label>
+                            <div class="input-wrapper">
+                                <i class="fa-solid fa-lock"></i>
+                                <input type="password" id="signup-password" required placeholder="••••••••">
+                            </div>
+                        </div>
+
+                        <div class="error-msg id-signup-error" id="signup-error"></div>
+                        <button type="submit" id="signup-submit-btn" class="btn-primary btn-block">Sign Up</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. DASHBOARD VIEW -->
+        <section id="dashboard-view" class="view hidden">
+            <div class="dashboard-grid">
+                
+                <!-- Main Focus: Timer & Streak -->
+                <div class="dashboard-column main-column">
+                    
+                    <!-- Streak Card -->
+                    <div class="streak-card">
+                        <div class="streak-content">
+                            <div class="streak-label">DAILY STUDY STREAK</div>
+                            <div class="streak-value">
+                                <span id="streak-count">0</span>
+                                <span class="streak-unit">days</span>
+                            </div>
+                            <p class="streak-desc">Study 30+ minutes daily to maintain your streak!</p>
+                        </div>
+                        <div class="streak-visual">
+                            <div class="flame-container" id="flame-container">
+                                <i class="fa-solid fa-fire-flame-curved"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Premium Upgrade Dashboard Alert -->
+                    <div id="premium-dashboard-alert" class="premium-alert-banner hidden" style="background: linear-gradient(135deg, rgba(245, 158, 11, 0.15) 0%, rgba(217, 119, 6, 0.05) 100%); border: 1px dashed rgba(245, 158, 11, 0.4); border-radius: 16px; padding: 20px; display: flex; justify-content: space-between; align-items: center; gap: 15px; margin-bottom: 25px; box-shadow: 0 4px 15px rgba(245,158,11,0.05);">
+                        <div style="text-align: left;">
+                            <h3 style="color: #f59e0b; font-size: 1.1rem; margin-bottom: 4px; font-family: var(--font-heading); display: flex; align-items: center; gap: 6px;"><i class="fa-solid fa-crown"></i> Unlock Unlimited Prep Track</h3>
+                            <p style="color: var(--text-muted); font-size: 0.85rem; line-height: 1.4;">Free accounts are limited to 3 subjects. Upgrade to Premium for ₹199/month to track unlimited subjects.</p>
+                        </div>
+                        <button id="dashboard-upgrade-premium-btn" class="btn-primary btn-sm" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); border: none; white-space: nowrap; box-shadow: 0 4px 10px rgba(245, 158, 11, 0.3);"><i class="fa-solid fa-crown"></i> Upgrade to Premium</button>
+                    </div>
+
+                    <!-- Timer Widget -->
+                    <div class="timer-card">
+                        <h2>Focus Timer</h2>
+                        <div class="timer-display" id="timer-display-digits">00:00:00</div>
+                        
+                        <!-- Active Session Info -->
+                        <div id="active-session-info" class="session-info hidden">
+                            <p>Currently studying: <strong id="active-subject-name">Physics</strong></p>
+                        </div>
+
+                        <!-- Timer Controls -->
+                        <div class="timer-controls">
+                            <!-- Setup Mode: Pick Subject to Start -->
+                            <div id="timer-setup-controls" class="timer-control-group">
+                                <div class="form-group">
+                                    <label for="timer-subject-select">Select a Subject to Study</label>
+                                    <select id="timer-subject-select" class="form-control">
+                                        <option value="" disabled selected>-- Choose Subject --</option>
+                                    </select>
+                                </div>
+                                <button id="timer-start-btn" class="btn-primary btn-large btn-block" disabled>
+                                    <i class="fa-solid fa-play"></i> Start Timer
+                                </button>
+                            </div>
+
+                            <!-- Running Mode: Stop Session -->
+                            <div id="timer-running-controls" class="timer-control-group hidden">
+                                <button id="timer-stop-btn" class="btn-danger btn-large btn-block">
+                                    <i class="fa-solid fa-square"></i> Stop & Save Session
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Sidebar: Subject Management & Today's Summary -->
+                <div class="dashboard-column sidebar-column">
+                    
+                    <!-- Subject List & Add Form -->
+                    <div class="subjects-card">
+                        <div class="card-header">
+                            <h2>My Subjects</h2>
+                            <button id="show-add-subject-btn" class="btn-icon" title="Add Subject"><i class="fa-solid fa-plus"></i></button>
+                        </div>
+
+                        <!-- Add Subject Form (Inline Toggle) -->
+                        <form id="add-subject-form" class="inline-form hidden">
+                            <div class="input-group">
+                                <input type="text" id="new-subject-name" placeholder="Maths, UPSC GS, Physics..." required>
+                                <button type="submit" class="btn-primary btn-sm">Add</button>
+                            </div>
+                            <div class="error-msg" id="add-subject-error"></div>
+                        </form>
+
+                        <!-- List of Subjects -->
+                        <div class="subjects-list-container">
+                            <div id="subjects-list" class="subjects-list">
+                                <!-- Dynamic subjects go here -->
+                                <div class="empty-state">
+                                    <i class="fa-solid fa-book"></i>
+                                    <p>No subjects added yet. Add subjects to start tracking!</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Today's Stats Card -->
+                    <div class="stats-card">
+                        <h2>Today's Summary</h2>
+                        <div id="today-stats-list" class="today-stats-list">
+                            <!-- Dynamic stats go here -->
+                            <div class="empty-state">
+                                <i class="fa-solid fa-clock"></i>
+                                <p>No focus hours logged today yet.</p>
+                            </div>
+                        </div>
+                        <div class="total-today">
+                            <span>Total Studied Today:</span>
+                            <strong id="total-today-time">0h 0m</strong>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 4. WEEKLY REPORT VIEW -->
+        <section id="weekly-report-view" class="view hidden">
+            <div class="report-container">
+                <div class="report-header">
+                    <h2>Weekly Study Report</h2>
+                    <p>Track your focus hours over the past 7 days to analyze syllabus coverage.</p>
+                </div>
+                <div class="chart-wrapper card">
+                    <canvas id="weekly-chart"></canvas>
+                </div>
+                <div class="chart-summary card">
+                    <h3><i class="fa-solid fa-lightbulb text-accent"></i> Key Insights</h3>
+                    <div class="insights-grid">
+                        <div class="insight-metric">
+                            <div class="insight-num" id="insight-total-hours">0 hrs</div>
+                            <div class="insight-label">Total Focused Study (7 Days)</div>
+                        </div>
+                        <div class="insight-metric">
+                            <div class="insight-num" id="insight-daily-average">0 hrs</div>
+                            <div class="insight-label">Daily Average Study Time</div>
+                        </div>
+                        <div class="insight-metric">
+                            <div class="insight-num" id="insight-top-subject">-</div>
+                            <div class="insight-label">Most Studied Subject</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+    
+    <script src="app.js"></script>
+</body>
+</html>

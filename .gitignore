@@ -1,0 +1,4 @@
+node-bin/
+git-bin/
+node_modules/
+.env
