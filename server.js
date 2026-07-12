@@ -1,5 +1,6 @@
 const express = require('express');
 const session = require('express-session');
+const pgSession = require('connect-pg-simple')(session);
 const bcrypt = require('bcryptjs');
 const path = require('path');
 const db = require('./db');
@@ -10,13 +11,31 @@ require('dotenv').config();
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// Netlify invokes this app through a serverless function at
+// /.netlify/functions/api, while the frontend calls the clean /api/* paths.
+// Normalize the incoming URL so Express route matching works either way.
+app.use((req, res, next) => {
+  const functionPrefix = '/.netlify/functions/api';
+  if (req.url.startsWith(functionPrefix)) {
+    req.url = '/api' + req.url.slice(functionPrefix.length);
+  }
+  next();
+});
+
 // Middleware
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, 'public')));
 
 // Session Configuration
+// Backed by Postgres (not the default in-memory store) since serverless
+// function invocations don't share memory across instances.
 app.use(session({
+  store: new pgSession({
+    pool: db.pool,
+    tableName: 'session',
+    createTableIfMissing: false
+  }),
   secret: process.env.SESSION_SECRET || 'studytrack_default_secret_key_107',
   resave: false,
   saveUninitialized: false,
@@ -522,14 +541,12 @@ app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
-// Start the server after DB tables are validated/initialized
-db.initDb()
-  .then(() => {
-    app.listen(PORT, () => {
-      console.log(`StudyTrack server is running on http://localhost:${PORT}`);
-    });
-  })
-  .catch(err => {
-    console.error('Failed to initialize DB. Server not started.', err);
-    process.exit(1);
+// Only start a standalone listener for local development (e.g. `npm start`).
+// On Netlify, this app is invoked through netlify/functions/api.js instead.
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`StudyTrack server is running on http://localhost:${PORT}`);
   });
+}
+
+module.exports = app;
